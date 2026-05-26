@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Minimal host page — centers the widget */
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #f1f5f9;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  /* ============== MEDI WIDGET STYLES ============== */
+  #medi-widget *, #medi-widget *::before, #medi-widget *::after {
+    box-sizing: border-box;
+  }
+  #medi-widget {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    color: #0f172a;
+    width: 100%;
+    max-width: 460px;
+    height: 640px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+
+  .medi-header {
+    background: linear-gradient(135deg, #003a70 0%, #006ea7 100%);
+    color: white;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-shrink: 0;
+  }
+  .medi-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .medi-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1;
+  }
+  .medi-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+  }
+  .medi-subtitle {
+    font-size: 11px;
+    opacity: 0.85;
+    font-weight: 500;
+    margin-top: 3px;
+  }
+
+  .medi-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .medi-messages::-webkit-scrollbar { width: 5px; }
+  .medi-messages::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+  }
+
+  .medi-msg {
+    max-width: 88%;
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    animation: mediMsgIn 0.25s ease-out;
+  }
+  @keyframes mediMsgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .medi-msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #003a70 0%, #006ea7 100%);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .medi-msg.assistant {
+    align-self: flex-start;
+    background: white;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+  }
+  .medi-msg-source {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .medi-suggestions {
+    align-self: flex-start;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .medi-suggestion-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 4px 0;
+  }
+  .medi-suggestion-btn {
+    text-align: left;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 13px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .medi-suggestion-btn:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  .medi-typing {
+    align-self: flex-start;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    padding: 12px 15px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .medi-typing-dot {
+    width: 6px;
+    height: 6px;
+    background: #94a3b8;
+    border-radius: 50%;
+    animation: mediDot 1.2s infinite;
+  }
+  .medi-typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  .medi-typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes mediDot {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+  }
+
+  .medi-input-area {
+    border-top: 1px solid #e2e8f0;
+    background: white;
+    padding: 14px;
+    flex-shrink: 0;
+  }
+  .medi-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f1f5f9;
+    border-radius: 24px;
+    padding: 4px 4px 4px 16px;
+  }
+  .medi-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: #1e293b;
+    padding: 9px 0;
+  }
+  .medi-input::placeholder { color: #94a3b8; }
+  .medi-send {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #003a70 0%, #006ea7 100%);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+  }
+  .medi-send:hover:not(:disabled) { transform: scale(1.05); }
+  .medi-send:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+
+<div id="medi-widget"></div>
+
+<script id="medi-config">
+  window.MEDI_CONFIG = {
+    personaId: 'marcus',                       // 'marcus' or 'jennifer'
+    useClaudeAPI: false,                       // true to use live Claude API
+    claudeApiKey: '',                          // paste API key here for local demos only
+    claudeModel: 'claude-sonnet-4-20250514'
+  };
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  const PERSONAS = {
+    marcus: {
+      id: 'marcus',
+      firstName: 'Marcus',
+      fullName: 'Marcus Torres',
+      title: 'Warehouse Associate II',
+      location: 'Waukegan Distribution Center, IL',
+      dept: 'Distribution Operations',
+      pto: 56,
+      ptoDays: 7,
+      sick: 24,
+      nextShift: 'Today \u00B7 6:00 AM \u2013 2:30 PM',
+      payslip: '$1,847.32',
+      payDate: 'May 9, 2026',
+      tone: 'plain, friendly, brief \u2014 no jargon',
+      suggestions: [
+        "What's my PTO balance?",
+        "When is my next shift?",
+        "How do I report a safety issue?",
+        "What's the overtime policy?"
+      ]
+    },
+    jennifer: {
+      id: 'jennifer',
+      firstName: 'Jennifer',
+      fullName: 'Jennifer Reyes',
+      title: 'HR Business Partner',
+      location: 'Northfield HQ, IL',
+      dept: 'Human Resources',
+      pto: 112,
+      ptoDays: 14,
+      sick: 40,
+      nextShift: null,
+      payslip: '$3,284.61',
+      payDate: 'May 9, 2026',
+      tone: 'professional, concise, expert-to-expert',
+      suggestions: [
+        "What's the FMLA process in Illinois?",
+        "Show me the travel expense policy",
+        "When is open enrollment?",
+        "Summarize this week's leadership update"
+      ]
+    }
+  };
+
+  function scriptedReply(text, p) {
+    const q = text.toLowerCase();
+
+    if (/\b(pto|paid time off|vacation|time off balance)\b/.test(q) && !/request|how do i|process|policy/.test(q)) {
+      return {
+        body: `Hey ${p.firstName}, you currently have ${p.pto} hours of PTO available \u2014 that's about ${p.ptoDays} days. Your sick balance is ${p.sick} hours. Want me to start a PTO request?`,
+        source: 'Workday \u00B7 Time Off Balance'
+      };
+    }
+    if (/request.*(pto|time off|vacation)|how do i (take|request)/.test(q)) {
+      return {
+        body: `To request PTO, go to Workday \u2192 Absence \u2192 Request Time Off. ${p.id === 'marcus' ? 'Your supervisor at Waukegan DC needs to approve it.' : 'You can also do it from the PTO card on your homepage.'} Manager approval is usually within 1 business day.`,
+        source: 'Workday \u00B7 Absence Module'
+      };
+    }
+    if (/\b(shift|schedule|when do i work|clock)\b/.test(q)) {
+      if (p.nextShift) {
+        return {
+          body: `Your next shift is ${p.nextShift} at ${p.location}. You're currently clocked in \u2014 4h 12m so far today.`,
+          source: 'UKG \u00B7 Time & Attendance'
+        };
+      }
+      return {
+        body: `${p.firstName}, you're on a standard salaried schedule \u2014 no shift tracking required for your role. If you're asking on behalf of an employee, I can pull their shift info too.`,
+        source: 'UKG \u00B7 Workforce Management'
+      };
+    }
+    if (/\b(pay|payslip|paycheck|salary|wage)\b/.test(q)) {
+      return {
+        body: `Your last pay was ${p.payslip}, deposited on ${p.payDate}. Next pay date is May 23, 2026. Full pay stub is available in Workday \u2192 Pay \u2192 View Payslips.`,
+        source: 'Workday \u00B7 Payroll'
+      };
+    }
+    if (/\bfmla|family medical leave|medical leave\b/.test(q)) {
+      return {
+        body: `FMLA at Medline: eligible after 12 months of continuous employment with at least 1,250 hours worked. Provides up to 12 weeks of unpaid, job-protected leave per year for qualifying reasons. ${q.includes('illinois') || p.id === 'jennifer' ? "Illinois also has VESSA (Victims' Economic Security and Safety Act) \u2014 covers additional protected leave for domestic violence situations." : ''} Apply via Workday \u2192 Benefits \u2192 Leave Request.`,
+        source: 'SharePoint \u00B7 HR Policy Library + Workday'
+      };
+    }
+    if (/\btravel|expense|reimburse|per diem\b/.test(q)) {
+      return {
+        body: `Travel expenses are reimbursable when submitted within 30 days of the trip. Domestic meal per diem is $75/day. Submit via Workday \u2192 Expenses. Manager approval is required for any trip over $1,500.`,
+        source: 'SharePoint \u00B7 Travel Expense Policy v3.2'
+      };
+    }
+    if (/\b(overtime|ot|extra hours|comp time)\b/.test(q)) {
+      return {
+        body: `Overtime is paid at 1.5x your hourly rate for hours over 40 in a work week. ${p.id === 'marcus' ? 'Your hours are auto-tracked via UKG when you clock in/out \u2014 no need to log separately.' : ''} Shifts over 50 hrs/week need manager pre-approval.`,
+        source: 'SharePoint \u00B7 Overtime Policy + UKG'
+      };
+    }
+    if (/\b(safety|injury|incident|accident|hazard|near miss)\b/.test(q)) {
+      return {
+        body: `Report safety incidents within 24 hours. ${p.id === 'marcus' ? 'Easiest way: tap "Report Safety" on your homepage, or call ext. 4357 from any DC phone. Distribution incidents also need Form SAF-100.' : 'Use the Safety Channel in Staffbase or call ext. 4357. For distribution center incidents, Form SAF-100 is also required.'}`,
+        source: 'Staffbase \u00B7 Safety Channel'
+      };
+    }
+    if (/\b(open enrollment|benefits|insurance|401k|alight)\b/.test(q)) {
+      return {
+        body: `Open enrollment runs November 1\u201315 annually. Changes take effect January 1. Your benefits are managed through Alight \u2014 accessible directly from your Staffbase homepage. ${p.id === 'jennifer' ? 'Let me know if you need details on a specific plan.' : 'Need help picking a plan? HR runs info sessions in late October.'}`,
+        source: 'Staffbase HR Hub + Alight'
+      };
+    }
+    if (/\b(leadership|spotlight|ceo|cio|chro|cmo|update|news)\b/.test(q)) {
+      return {
+        body: `This week's Leadership Spotlight:\n\n\u2022 **CEO Jim Boyle** \u2014 Q2 priorities and customer focus\n\u2022 **CIO Karen Chen** \u2014 Digital Workplace Initiative kickoff\n\u2022 **CHRO David Park** \u2014 Wellbeing Program launches May 20\n\u2022 **CMO Lisa Hart** \u2014 Surgical Innovation Campaign\n\nFull updates are on the Leadership Spotlight page.`,
+        source: 'Staffbase \u00B7 Leadership Spotlight'
+      };
+    }
+    if (/\b(review|performance|appraisal|feedback)\b/.test(q)) {
+      return {
+        body: `Your last performance review was completed March 14, 2026 \u2014 overall rating "Exceeds Expectations." Next check-in is scheduled for September. Full review is in Workday \u2192 Performance.`,
+        source: 'Workday \u00B7 Performance Management'
+      };
+    }
+    if (/\b(manager|boss|supervisor|reports to|who is my)\b/.test(q)) {
+      const mgr = p.id === 'marcus' ? 'Tony Velasquez (DC Operations Lead, Waukegan)' : 'Brad Lubeck (Sr. Director, HR Technology)';
+      return {
+        body: `Your manager is ${mgr}. You can find their direct contact and full team org chart in the People section.`,
+        source: 'Workday \u00B7 Org Directory'
+      };
+    }
+    if (/\b(it|tech support|help desk|ticket|password|laptop|computer)\b/.test(q)) {
+      return {
+        body: `Submit an IT ticket directly from your homepage \u2014 the Zendesk widget consolidates all 16 Medline support queues into one place. Average response time is under 2 hours during business hours.`,
+        source: 'Zendesk \u00B7 Unified Support'
+      };
+    }
+    if (/^(hi|hey|hello|good morning|good afternoon|yo|sup)/.test(q)) {
+      return {
+        body: `Hi ${p.firstName} \uD83D\uDC4B What do you need help with? I can answer questions about your PTO, pay, policies, schedule, benefits, or anything in the Medline knowledge base.`,
+        source: null
+      };
+    }
+    if (/\b(thanks|thank you|appreciate|got it|perfect|cool)\b/.test(q)) {
+      return {
+        body: `Anytime, ${p.firstName}. Anything else?`,
+        source: null
+      };
+    }
+    return {
+      body: `I don't have a confident answer for that one, ${p.firstName}. ${p.id === 'marcus' ? 'Best bet is to ask your supervisor or email hr@medline.com \u2014 someone will get back to you within a business day.' : "Try the SharePoint policy library, or reach out to hr@medline.com if it's urgent."}`,
+      source: null
+    };
+  }
+
+  async function claudeReply(messages, p) {
+    const cfg = window.MEDI_CONFIG;
+    const systemPrompt = `You are Meddy, Medline Industries' custom AI assistant powered by Microsoft Foundry, embedded inside the Medline employee app via Staffbase. You are NOT Claude \u2014 you are Meddy.
+
+USER: ${p.fullName} \u00B7 ${p.title} \u00B7 ${p.location} \u00B7 ${p.dept}
+PTO: ${p.pto} hrs (${p.ptoDays} days) \u00B7 Sick: ${p.sick} hrs
+${p.nextShift ? 'Next shift: ' + p.nextShift : ''}
+Last pay: ${p.payslip} on ${p.payDate}
+
+Data sources: Workday (HR), UKG (time/shifts), SharePoint (policies), Staffbase (news/comms).
+
+Always cite source at the end like "Source: Workday" or "Source: SharePoint \u00B7 Travel Policy". Keep responses 2\u20134 sentences. Tone: ${p.tone}. Use ${p.firstName}'s first name occasionally, not constantly.`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': cfg.claudeApiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: cfg.claudeModel,
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+    const data = await response.json();
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    const sourceMatch = text.match(/Source:\s*(.+?)$/m);
+    const source = sourceMatch ? sourceMatch[1].trim() : null;
+    const body = source ? text.replace(/Source:.+$/m, '').trim() : text;
+    return { body, source };
+  }
+
+  const widgetEl = document.getElementById('medi-widget');
+  if (!widgetEl) {
+    console.error('Medi widget: #medi-widget element not found');
+    return;
+  }
+
+  const currentPersonaId = window.MEDI_CONFIG.personaId || 'marcus';
+  const persona = PERSONAS[currentPersonaId] || PERSONAS.marcus;
+
+  widgetEl.innerHTML = `
+    <div class="medi-header">
+      <div class="medi-avatar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="medi-title">Meddy <span class="medi-status-dot"></span></div>
+        <div class="medi-subtitle">Signed in as ${persona.firstName}</div>
+      </div>
+    </div>
+    <div class="medi-messages" id="medi-messages"></div>
+    <div class="medi-input-area">
+      <div class="medi-input-wrap">
+        <input type="text" class="medi-input" id="medi-input" placeholder="Ask Meddy anything..." autocomplete="off" />
+        <button class="medi-send" id="medi-send" aria-label="Send">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  const messagesEl = document.getElementById('medi-messages');
+  const input = document.getElementById('medi-input');
+  const sendBtn = document.getElementById('medi-send');
+  let conversation = [];
+
+  function renderGreeting() {
+    messagesEl.innerHTML = '';
+    appendMessage('assistant', {
+      body: `Hi ${persona.firstName} \uD83D\uDC4B I'm Meddy. I can help with Workday, UKG, policies, and anything in the Medline knowledge base. What do you need?`,
+      source: null
+    }, false);
+    renderSuggestions();
+  }
+
+  function renderSuggestions() {
+    const wrap = document.createElement('div');
+    wrap.className = 'medi-suggestions';
+    const label = document.createElement('div');
+    label.className = 'medi-suggestion-label';
+    label.textContent = 'Try asking';
+    wrap.appendChild(label);
+    persona.suggestions.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'medi-suggestion-btn';
+      btn.textContent = s;
+      btn.addEventListener('click', () => {
+        wrap.remove();
+        sendUserMessage(s);
+      });
+      wrap.appendChild(btn);
+    });
+    messagesEl.appendChild(wrap);
+  }
+
+  function appendMessage(role, payload, animate = true) {
+    const existingSuggestions = messagesEl.querySelector('.medi-suggestions');
+    if (existingSuggestions) existingSuggestions.remove();
+
+    const el = document.createElement('div');
+    el.className = `medi-msg ${role}`;
+    if (!animate) el.style.animation = 'none';
+
+    if (role === 'user') {
+      el.textContent = payload;
+    } else {
+      const bodyEl = document.createElement('div');
+      bodyEl.innerHTML = formatBody(payload.body);
+      el.appendChild(bodyEl);
+      if (payload.source) {
+        const srcEl = document.createElement('div');
+        srcEl.className = 'medi-msg-source';
+        srcEl.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> ${escapeHtml(payload.source)}`;
+        el.appendChild(srcEl);
+      }
+    }
+    messagesEl.appendChild(el);
+    scrollToBottom();
+  }
+
+  function formatBody(text) {
+    return escapeHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'medi-typing';
+    el.id = 'medi-typing-indicator';
+    el.innerHTML = '<div class="medi-typing-dot"></div><div class="medi-typing-dot"></div><div class="medi-typing-dot"></div>';
+    messagesEl.appendChild(el);
+    scrollToBottom();
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('medi-typing-indicator');
+    if (el) el.remove();
+  }
+
+  function scrollToBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  async function sendUserMessage(text) {
+    text = (text || input.value).trim();
+    if (!text) return;
+    input.value = '';
+    sendBtn.disabled = true;
+
+    appendMessage('user', text);
+    conversation.push({ role: 'user', content: text });
+
+    showTyping();
+
+    let reply;
+    if (window.MEDI_CONFIG.useClaudeAPI && window.MEDI_CONFIG.claudeApiKey) {
+      try {
+        reply = await claudeReply(conversation, persona);
+      } catch (err) {
+        console.error('Claude API error:', err);
+        reply = scriptedReply(text, persona);
+      }
+    } else {
+      await new Promise(r => setTimeout(r, 600 + Math.random() * 500));
+      reply = scriptedReply(text, persona);
+    }
+
+    hideTyping();
+    appendMessage('assistant', reply);
+    conversation.push({ role: 'assistant', content: reply.body + (reply.source ? `\nSource: ${reply.source}` : '') });
+    sendBtn.disabled = false;
+    input.focus();
+  }
+
+  sendBtn.addEventListener('click', () => sendUserMessage());
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendUserMessage();
+    }
+  });
+
+  renderGreeting();
+})();
+</script>
+
+</body>
+</html>
